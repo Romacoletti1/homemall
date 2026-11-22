@@ -208,11 +208,11 @@ const SORTEO_NAVIDAD = {
     consultorioTt: "@draromacoletti",
     personalIg: "Roma Coletti Arnao",
     personalTt: "@romacoletti",
-    /* Handles distintos: TikTok @homemall.pe, Instagram @homemall.pe_
+    /* Mismo handle en Instagram y TikTok: @homemall.pe_
        (@homemall.pe_oficial quedó desactivada; la IG anterior @homemall.pe
        también fue deshabilitada). El handle de cada red se toma de su URL. */
     homeMall: "homemall.pe",
-    homeMallTikTok: "https://www.tiktok.com/@homemall.pe",
+    homeMallTikTok: "https://www.tiktok.com/@homemall.pe_",
     homeMallInstagram: "https://www.instagram.com/homemall.pe_/"
   },
   /* Las bases también se muestran en Términos y condiciones (Roma podrá precisar el texto). */
