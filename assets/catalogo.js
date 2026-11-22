@@ -172,14 +172,18 @@ const VIDEOCONSULTA_HOME_MALL = {
 };
 
 /* Contador privado de recepción (GoatCounter). No se muestra en el sitio.
-   activo: false hasta tener el código de la cuenta en goatcounter.com.
+   activo: true y codigo: "homemall" → https://homemall.goatcounter.com
    Nunca guardar un API token aquí: el token es solo para leer las cifras, no para el sitio. */
 const VISITAS = {
-  activo: false,
+  activo: true,
   proveedor: "goatcounter",
-  codigo: "",            /* el nombre de la cuenta, p. ej. "homemall" → https://homemall.goatcounter.com */
+  codigo: "homemall",    /* https://homemall.goatcounter.com */
   permitirLocal: false,  /* déjalo en false para no mezclar las pruebas locales con las visitas reales */
   eventos: {
+    puerta: "puerta",
+    "pasillo-1": "pasillo-1",
+    "pasillo-2": "pasillo-2",
+    pucoTech: "puco-tech",
     consultorio: "consultorio-entrada",
     sorteoFormulario: "sorteo-formulario",
     sorteoInscripcion: "sorteo-inscripcion"

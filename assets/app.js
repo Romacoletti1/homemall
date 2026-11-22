@@ -121,11 +121,12 @@
     if (document.getElementById("visitasGc")) return;
     const code = String(VISITAS.codigo || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
     if (!code) return;
+    /* La vista automática cuenta solo "/" (sin hashes). Los eventos de
+       puerta, pasillo, tiendas y sorteo se envían con registrarVisitaEvento. */
     window.goatcounter = Object.assign(window.goatcounter || {}, {
       path: function () { return "/"; },
       title: function () { return "Home Mall"; },
-      allow_local: !!VISITAS.permitirLocal,
-      no_events: true
+      allow_local: !!VISITAS.permitirLocal
     });
     const s = document.createElement("script");
     s.id = "visitasGc";
@@ -133,8 +134,7 @@
     s.src = "https://gc.zgo.at/count.js";
     s.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
     s.setAttribute("data-goatcounter-settings", JSON.stringify({
-      allow_local: !!VISITAS.permitirLocal,
-      no_events: true
+      allow_local: !!VISITAS.permitirLocal
     }));
     s.onload = function () {
       const cola = window._visitasCola || [];
@@ -144,6 +144,37 @@
       });
     };
     document.head.appendChild(s);
+  }
+
+  function welcomeVisible() {
+    const w = $("#welcome");
+    return !!(w && !w.classList.contains("gone") && !w.classList.contains("abriendo") && !w.classList.contains("cruzando"));
+  }
+  function mismaEscena(a, b) {
+    if (!a || !b || a.tipo !== b.tipo) return false;
+    if (a.tipo === "pasillo") return a.i === b.i;
+    return a.t === b.t && a.s === b.s;
+  }
+  function registrarVisitaNavegacion(previa, e) {
+    if (!visitasActivas() || !e || welcomeVisible()) return;
+    if (mismaEscena(previa, e)) return;
+    if (e.tipo === "pasillo") {
+      const P = PASILLOS[e.i];
+      const id = (P && P.id) || ("pasillo-" + e.i);
+      registrarVisitaEvento(id, (P && P.nombre) || "Pasillo");
+      return;
+    }
+    if (e.tipo === "tienda") {
+      const t = tiendaPorId[e.t];
+      if (!t) return;
+      let clave = t.id;
+      let titulo = "Entrada a " + nombreTienda(t);
+      if (t.id === "matteo") { clave = "pucoTech"; titulo = "Entrada a PuCo Tech"; }
+      else if (t.id === "consultorio") { clave = "consultorio"; titulo = "Entrada al consultorio Roma Coletti"; }
+      const sala = t.salas && t.salas[e.s];
+      if (sala && t.salas.length > 1) titulo += " · " + (sala.nombre || sala.id);
+      registrarVisitaEvento(clave, titulo);
+    }
   }
 
   function sorteoUiActiva() { return !!(SORTEO && SORTEO.visible !== false); }
@@ -1073,11 +1104,9 @@
   function ir(e, dir) {
     if (e && e.tipo === "tienda" && tiendaOculta(e.t)) e = { tipo: "pasillo", i: 0 };
     if (e && e.tipo === "tienda" && e.t === "consultorio" && estadoDe("consultorio") === "parcial" && e.s > 0) e.s = 0;
-    const yaEnConsultorio = escena && escena.tipo === "tienda" && escena.t === "consultorio";
-    if (e && e.tipo === "tienda" && e.t === "consultorio" && !yaEnConsultorio) {
-      registrarVisitaEvento("consultorio", "Entrada al consultorio Roma Coletti");
-    }
+    const previa = escena;
     escena = e;
+    registrarVisitaNavegacion(previa, e);
     const src = imgDe(e);
     stage.classList.remove("enter-fwd", "enter-back"); stage.classList.add("leaving");
     const cargar = () => {
@@ -2713,8 +2742,11 @@
   let abriendo = false;
   function abrirPuerta() {
     if (abriendo) return; abriendo = true;
+    registrarVisitaEvento("puerta", "Entrada al mall por la puerta");
     const w = $("#welcome");
-    if (escena.tipo !== "pasillo" || escena.i !== 0) ir({ tipo: "pasillo", i: 0 }, "fwd");
+    const yaEnP1 = escena && escena.tipo === "pasillo" && escena.i === 0;
+    if (!yaEnP1) ir({ tipo: "pasillo", i: 0 }, "fwd");
+    registrarVisitaEvento("pasillo-1", "Pasillo 1");
     const reducir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducir) { w.classList.add("gone"); return; }
     w.classList.add("abriendo");
