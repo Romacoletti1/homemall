@@ -15,8 +15,9 @@
 <link rel="apple-touch-icon" href="assets/img/marca/icono-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/img/marca/portada-home-mall.webp" type="image/webp">
-<link rel="stylesheet" href="assets/fuentes.css?v=20261122d">
-<link rel="stylesheet" href="assets/estilos.css?v=20261122d">
+<link rel="preload" as="image" href="assets/img/entrada/sorteo-homemall-completo-portada.jpg?v=20261123a">
+<link rel="stylesheet" href="assets/fuentes.css?v=20261123a">
+<link rel="stylesheet" href="assets/estilos.css?v=20261123a">
 </head>
 <body>
 <header class="top">
@@ -126,7 +127,9 @@
   <picture class="wfondo" aria-hidden="true"><source srcset="assets/img/marca/portada-home-mall.webp" type="image/webp"><img src="assets/img/marca/portada-home-mall.jpg" width="1000" height="1000" alt="" decoding="async"></picture>
   <div class="wcard">
     <h1 class="sr" data-nombre></h1>
+    <div class="whero">
     <!-- Puerta de entrada: el logo oficial (mouse-puerta). La hoja gira y deja salir la luz dorada. -->
+    <div class="whero-door">
     <div class="puerta" id="puerta" role="button" tabindex="0" aria-label="Abrir la puerta y entrar a Home Mall">
       <div class="pluz" aria-hidden="true"></div>
       <div class="phoja" aria-hidden="true">
@@ -138,6 +141,19 @@
     </div>
     <div class="wmarca" aria-hidden="true">HOME MALL</div>
     <p class="phint" id="phint">Toca la perilla para entrar</p>
+    </div>
+    <figure class="wreel" id="wReel">
+      <div class="wreel-stage">
+        <video id="wReelVideo" playsinline webkit-playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture poster="assets/img/entrada/sorteo-homemall-completo-portada.jpg?v=20261123a">
+          <source src="assets/video/sorteo-homemall-completo.mp4?v=20261123a" type="video/mp4">
+        </video>
+        <button type="button" class="wreel-play" id="wReelPlay" aria-label="Reproducir el video del Sorteo de Navidad">
+          <span class="wreel-play-ico" aria-hidden="true"></span>
+        </button>
+      </div>
+      <figcaption class="wreel-cap">Sorteo de Navidad</figcaption>
+    </figure>
+    </div>
     <p class="wl" data-lema></p>
     <p class="wpuco" id="wPuco"><span>Destacado</span> PuCo Tech</p>
     <p class="wtxt" id="wTxt" hidden>Camina por los pasillos, entra a cada tienda y arma tu canasta. Envías tu pedido por WhatsApp directamente a cada tienda.</p>
@@ -149,7 +165,7 @@
       <p>Charlas gratuitas de contorno corporal, organizadas por Roma Coletti. Inscripción gratis para registrar tu asistencia. No se solicita ningún pago.</p>
       <button type="button" class="fest-cta" id="festAvisar">Inscripción gratis</button>
     </div>
-    <div class="wacciones"><button class="link light" id="startTour">Entrar al centro comercial →</button><button class="link light" id="wDir">Ver directorio de tiendas</button></div>
+    <div class="wacciones"><button type="button" class="wentrar" id="startTour">Entrar</button><button type="button" class="link light" id="wDir">Ver directorio de tiendas</button></div>
     <button type="button" class="wbuzon" id="wBuzon" aria-label="Buzón de sugerencias">
       <svg class="buzon-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18l16-9 16 9v3H8v-3z" fill="#efe1c2" stroke="#9c7426" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="18" width="32" height="22" rx="3" fill="#fbf5e6" stroke="#9c7426" stroke-width="2"/><rect x="17" y="22" width="14" height="2.6" rx="1.2" fill="#c9a24a"/><rect x="17.5" y="28" width="13" height="8.5" rx="1.2" fill="none" stroke="#8a6420" stroke-width="1.6"/><path d="M17.5 28l6.5 4.2L30.5 28" fill="none" stroke="#8a6420" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span>Buzón de sugerencias</span>
@@ -664,10 +680,10 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="assets/catalogo-puco.js?v=20261122d"></script>
-<script src="assets/catalogo.js?v=20261122d"></script>
-<script src="assets/citas-comun.js?v=20261122d"></script>
-<script src="assets/app.js?v=20261122d"></script>
-<script src="assets/puco-tienda.js?v=20261122d"></script>
+<script src="assets/catalogo-puco.js?v=20261123a"></script>
+<script src="assets/catalogo.js?v=20261123a"></script>
+<script src="assets/citas-comun.js?v=20261123a"></script>
+<script src="assets/app.js?v=20261123a"></script>
+<script src="assets/puco-tienda.js?v=20261123a"></script>
 </body>
 </html>

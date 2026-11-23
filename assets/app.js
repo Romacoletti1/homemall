@@ -2740,8 +2740,45 @@
   } catch (e) {}
   /* Entrada: la puerta (logo) se abre y pasa al Pasillo 1 */
   let abriendo = false;
+  function pausarReelEntrada() {
+    const v = $("#wReelVideo");
+    if (!v) return;
+    try { v.pause(); } catch (e) {}
+  }
+  function iniciarReelEntrada() {
+    const video = $("#wReelVideo");
+    const play = $("#wReelPlay");
+    const reel = $("#wReel");
+    if (!video || !play || !reel) return;
+    const sync = () => {
+      const on = !video.paused && !video.ended;
+      reel.classList.toggle("playing", on);
+      play.setAttribute("aria-label", on ? "Pausar el video" : "Reproducir el video del Sorteo de Navidad");
+    };
+    const toggle = (e) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (video.paused || video.ended) {
+        video.muted = false;
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+    play.addEventListener("click", toggle);
+    video.addEventListener("click", toggle);
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+    video.addEventListener("ended", () => {
+      try { video.currentTime = 0; } catch (e) {}
+      sync();
+    });
+    sync();
+  }
+  iniciarReelEntrada();
   function abrirPuerta() {
     if (abriendo) return; abriendo = true;
+    pausarReelEntrada();
     registrarVisitaEvento("puerta", "Entrada al mall por la puerta");
     const w = $("#welcome");
     const yaEnP1 = escena && escena.tipo === "pasillo" && escena.i === 0;
@@ -2774,7 +2811,7 @@
   $("#perilla").onclick = (e) => { e.stopPropagation(); abrirPuerta(); };
   $("#puerta").onclick = abrirPuerta;
   $("#puerta").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirPuerta(); } };
-  $("#wDir").onclick = () => { $("#welcome").classList.add("gone"); abrir("#directorio"); };
+  $("#wDir").onclick = () => { pausarReelEntrada(); $("#welcome").classList.add("gone"); abrir("#directorio"); };
   pintarCarrito();
   const RUTAS_ENTRADA_DIRECTA = {
     "sorteo": true, "sorteo-navidad": true, "sorteo-lipotransferencia": true, "sorteoinscripcion": true,

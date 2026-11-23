@@ -2092,3 +2092,77 @@ body.sorteo-insc-open #sorteoInscripcion{z-index:41}
   .puco-impl-card{padding:18px 16px 16px}
   .puco-impl-card b{font-size:1.45rem}
 }
+
+
+/* ---- Video vertical del sorteo en la puerta de entrada ---- */
+.welcome{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.welcome.abriendo,.welcome.cruzando{overflow:hidden}
+.whero{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(12px,4vw,32px);width:100%;margin:4px 0 6px}
+.whero-door{display:flex;flex-direction:column;align-items:center}
+.wreel{margin:0;width:min(176px,44vw);text-align:center}
+.wreel-stage{
+  position:relative;width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;
+  background:#1a1410;
+  box-shadow:0 0 0 1px #c9a24a,0 14px 28px rgba(43,33,27,.18)
+}
+.wreel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#1a1410}
+.wreel-play{
+  position:absolute;inset:0;display:grid;place-items:center;padding:0;border:0;
+  background:linear-gradient(180deg,rgba(26,19,15,.06),rgba(26,19,15,.32));
+  cursor:pointer;z-index:1;touch-action:manipulation
+}
+.wreel-play-ico{
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(180deg,#e3c46f,#b08d3c);
+  border:1px solid #9c7426;
+  box-shadow:0 8px 20px rgba(43,33,27,.32),inset 0 1px 0 rgba(255,255,255,.35);
+  position:relative
+}
+.wreel-play-ico::after{
+  content:"";position:absolute;left:54%;top:50%;transform:translate(-40%,-50%);
+  border-style:solid;border-width:9px 0 9px 15px;
+  border-color:transparent transparent transparent #fffdf8
+}
+.wreel.playing .wreel-play{opacity:0;pointer-events:none;transition:opacity .25s ease}
+@media (hover:hover) and (pointer:fine){
+  .wreel.playing:hover .wreel-play{opacity:1;pointer-events:auto;background:rgba(26,19,15,.22)}
+}
+.wreel-play:focus-visible{outline:2px solid #d8b25f;outline-offset:-4px}
+.wreel-cap{
+  margin:8px 0 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:#8c6d2f;font-weight:700
+}
+.wentrar{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:140px;padding:10px 26px;border-radius:999px;
+  background:linear-gradient(180deg,#e3c46f,#b08d3c);color:#fff;font-weight:700;
+  font-size:15px;letter-spacing:.06em;text-transform:uppercase;border:1px solid #9c7426;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(43,33,27,.18);
+  touch-action:manipulation
+}
+.wentrar:hover{filter:brightness(1.05)}
+.wentrar:focus-visible{outline:2px solid #8c6d2f;outline-offset:3px}
+.welcome .wacciones{position:static;background:none;width:100%;padding:10px 0 0;margin-top:4px;align-items:center}
+.welcome.abriendo .whero,
+.welcome.abriendo .wreel,
+.welcome.abriendo .wentrar{opacity:0;transition:opacity .35s ease;pointer-events:none}
+@media (max-width:859px){
+  .puerta{--h:min(26vh,200px)}
+  .wmarca{margin-top:10px;font-size:clamp(15px,3.2vw,20px)}
+  .phint{margin:8px 0 0!important;font-size:11px!important}
+  .welcome .wcard .wl{font-size:24px;margin:8px 0 4px}
+  .welcome .wpuco{margin:6px 0 0}
+}
+@media (min-width:860px){
+  .welcome .wcard{max-width:860px}
+  .puerta{--h:min(42vh,340px)}
+  .wreel{width:min(260px,28vw)}
+  .wreel-play-ico{width:64px;height:64px}
+}
+@media (max-width:360px){
+  .puerta{--h:min(24vh,170px)}
+  .wreel{width:min(150px,42vw)}
+}
+@media (prefers-reduced-motion: reduce){
+  .wreel.playing .wreel-play{transition:none}
+}
