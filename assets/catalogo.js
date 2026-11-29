@@ -186,7 +186,16 @@ const VISITAS = {
     pucoTech: "puco-tech",
     consultorio: "consultorio-entrada",
     sorteoFormulario: "sorteo-formulario",
-    sorteoInscripcion: "sorteo-inscripcion"
+    sorteoInscripcion: "sorteo-inscripcion",
+    /* Eventos del giro (páginas separadas por tienda). */
+    giroEntrada: "giro-entrada",
+    giroConsultorio: "giro-consultorio",
+    giroPuco: "giro-puco",
+    giroFajas: "giro-fajas",
+    giroArcalab: "giro-arcalab",
+    giroTurismo: "giro-turismo",
+    giroProximas: "giro-proximas",
+    agendaWhatsapp: "agenda-whatsapp"
   }
 };
 

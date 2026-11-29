@@ -999,6 +999,10 @@
   window.pintarCarrito = pintarCarrito;
   window.abrirProducto = abrirProducto;
   window.abrirBuscador = abrirBuscador;
+  window.abrirAgenda = abrirAgenda;
+  window.abrirSorteoInscripcion = abrirSorteoInscripcion;
+  window.abrirBichectomiaInfo = abrirBichectomiaInfo;
+  window.registrarVisitaEvento = registrarVisitaEvento;
 
   /* ---------- Escena / recorrido ---------- */
   const stage = $("#stage"), pano = $("#pano"), img = $("#panoImg"), spots = $("#spots");
@@ -1102,6 +1106,12 @@
     return tiendaPorId[e.t].salas[e.s].img;
   }
   function ir(e, dir) {
+    if (window.HM_GIRO && HM_GIRO.tienda) {
+      if (!e || e.tipo !== "tienda" || e.t !== HM_GIRO.tienda) {
+        try { location.href = HM_GIRO.volver || "index.html"; } catch (err) {}
+        return;
+      }
+    }
     if (e && e.tipo === "tienda" && tiendaOculta(e.t)) e = { tipo: "pasillo", i: 0 };
     if (e && e.tipo === "tienda" && e.t === "consultorio" && estadoDe("consultorio") === "parcial" && e.s > 0) e.s = 0;
     const previa = escena;
@@ -1454,7 +1464,10 @@
     });
   }
   $("#bQ").addEventListener("input", pintarBusqueda);
-  function salir() { const t = tiendaActual(); ir({ tipo: "pasillo", i: t ? pasilloDe(t.id) : 0 }, "back"); }
+  function salir() {
+    if (window.HM_GIRO && HM_GIRO.tienda) { try { location.href = HM_GIRO.volver || "index.html"; } catch (err) {} return; }
+    const t = tiendaActual(); ir({ tipo: "pasillo", i: t ? pasilloDe(t.id) : 0 }, "back");
+  }
 
   let holoTimer = 0, holoRaf = 0;
   const holoSets = {};
@@ -1935,6 +1948,7 @@
     else puerta(50, 92, t.salas[0].id === "carrito" ? "← Volver al pasillo" : "← Salir al pasillo", salir, "out");
   }
   function puerta(x, y, txt, fn, cls) {
+    if (window.HM_GIRO && HM_GIRO.tienda && /pasillo/i.test(String(txt||""))) txt = "← Volver a Home Mall";
     const d = document.createElement("button"); d.className = "door" + (cls ? " " + cls : "");
     d.style.left = x + "%"; d.style.top = y + "%"; d.innerHTML = `<span>${txt}</span>`;
     d.addEventListener("click", (e) => { if (movido) return; e.stopPropagation(); fn(); });
@@ -1974,7 +1988,7 @@
       PASILLOS.forEach((P, i) => pill(P.nombre, escena.i === i, () => ir({ tipo: "pasillo", i }, i < escena.i ? "back" : "fwd"), "corr"));
       tiendas.filter((x) => !tiendaOculta(x.id)).forEach((x) => pill(esc(nombreTienda(x)), false, () => entrar(x.id)));
     } else {
-      pill("← Pasillo", false, salir, "back");
+      if (!(window.HM_GIRO && HM_GIRO.tienda)) pill("← Pasillo", false, salir, "back");
       const salasNav = (t.id === "consultorio" && estadoDe(t) === "parcial") ? t.salas.filter((s) => s.id === "consultorio") : t.salas;
       salasNav.forEach((s) => {
         const i = t.salas.indexOf(s);
@@ -1982,7 +1996,8 @@
         pill(`${salasNav.length > 1 ? `<small>${i + 1}</small>` : ""}${esc(corto)}`, i === escena.s, () => ir({ tipo: "tienda", t: t.id, s: i }, i < escena.s ? "back" : "fwd"));
       });
       if (t.id === "consultorio") {
-        if (sorteoUiActiva()) pill("Sorteo de Navidad", false, () => abrirSorteoInscripcion());
+        /* En el giro, el sorteo se abre desde Recepción, no desde un atajo en la barra. */
+        if (sorteoUiActiva() && !(window.HM_GIRO && HM_GIRO.tienda)) pill("Sorteo de Navidad", false, () => abrirSorteoInscripcion());
         pill("Bichectomía", false, () => abrirBichectomiaInfo());
       }
     }
@@ -2064,7 +2079,9 @@
     }
     else if (t.buscador) { cta.textContent = t.buscadorTitulo ? "🔎 " + t.buscadorTitulo : "🔎 Buscar examen"; cta.onclick = () => abrirBuscador(t); cta.className = "cta"; }
     else if (t.soloCita) {
-      if (sorteoUiActiva()) { cta.textContent = "✦ Sorteo de Navidad"; cta.onclick = () => abrirSorteoInscripcion(); cta.className = "cta lux"; }
+      if (window.HM_GIRO && HM_GIRO.tienda === "consultorio") {
+        cta.textContent = "✦ Agenda tu valoración"; cta.onclick = () => abrirAgenda(); cta.className = "cta lux";
+      } else if (sorteoUiActiva()) { cta.textContent = "✦ Sorteo de Navidad"; cta.onclick = () => abrirSorteoInscripcion(); cta.className = "cta lux"; }
       else { cta.textContent = "✦ Agenda tu videoconsulta"; cta.onclick = () => abrirAgenda(); cta.className = "cta lux"; }
     }
     else { cta.textContent = "💬 Escribir a la tienda"; cta.onclick = () => window.open(wa(numero(t), `Hola ${nombreTienda(t)}, vengo de ${NOMBRE_CENTRO}. Tengo una consulta.`), "_blank", "noopener"); cta.className = "cta"; }
@@ -2254,9 +2271,30 @@
     if (waBtn) waBtn.onclick = () => window.open(wa("51915124360", "Hola Dra. Roma Coletti, vengo de Home Mall y quiero agendar una evaluación de bichectomía."), "_blank", "noopener");
     abrir("#bicheInfo");
   }
-  function abrir(sel) { cerrarTodo(); $(sel).classList.add("open"); $("#scrim").classList.add("on"); }
+  function giroPucoCatalogo() { return !!(window.HM_GIRO && HM_GIRO.tienda === "matteo"); }
+  function abrir(sel) {
+    const keepCat = giroPucoCatalogo() && sel !== "#buscador";
+    if (giroPucoCatalogo() && sel === "#buscador") {
+      document.querySelectorAll(".layer.open").forEach((l) => { if (l.id !== "buscador") l.classList.remove("open"); });
+      $(sel).classList.add("open");
+      $("#scrim").classList.remove("on");
+      return;
+    }
+    cerrarTodo();
+    if (keepCat && $("#buscador")) $("#buscador").classList.add("open");
+    $(sel).classList.add("open");
+    $("#scrim").classList.add("on");
+  }
 
-  function cerrarTodo() { pararVideos(); document.body.classList.remove("fest-insc-open", "sorteo-insc-open"); document.querySelectorAll(".layer.open").forEach((l) => l.classList.remove("open")); $("#scrim").classList.remove("on"); }
+  function cerrarTodo() {
+    pararVideos();
+    document.body.classList.remove("fest-insc-open", "sorteo-insc-open");
+    const keepCat = giroPucoCatalogo();
+    document.querySelectorAll(".layer.open").forEach((l) => { if (keepCat && l.id === "buscador") return; l.classList.remove("open"); });
+    const otra = document.querySelector(".layer.open:not(#buscador)");
+    if (otra) $("#scrim").classList.add("on");
+    else $("#scrim").classList.remove("on");
+  }
   document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = cerrarTodo));
 
   if ($("#buzonBtn")) $("#buzonBtn").onclick = abrirBuzon;
@@ -2460,6 +2498,12 @@
   }
   document.querySelectorAll("#aRegion button").forEach((b) => (b.onclick = () => { agRegion = b.dataset.region; pintarTipos(); }));
   function abrirAgenda(servicio, tipo) {
+    if (window.HM_GIRO && HM_GIRO.tienda === "consultorio") {
+      const st = document.querySelector("#agenda .advhead strong");
+      if (st) st.textContent = "Agenda tu valoración";
+      const as = document.getElementById("agenda");
+      if (as) as.setAttribute("aria-label", "Agenda tu valoración");
+    }
     if (estadoDe("consultorio") === "parcial") agTipo = "consulta";
     if (tipo && tiposAgenda().some((x) => x.id === tipo)) agTipo = tipo;
     const t = tiendaPorId.consultorio, sel = $("#aServicio");
@@ -2598,6 +2642,7 @@
     if (tel) msg += " Mi WhatsApp es " + tel + ".";
     if (serv) msg += " Me interesa: " + serv + ".";
     if (pr && pr.monto != null) msg += " (" + tipo + ", " + CitasComun.monto(pr.moneda, pr.monto) + ").";
+    if (typeof registrarVisitaEvento === "function") registrarVisitaEvento("agendaWhatsapp", "Agenda tu valoración por WhatsApp");
     window.open(wa("51915124360", msg), "_blank", "noopener");
   }
   $("#aEnviar").onclick = () => agendarVideollamadaWhatsApp();
@@ -2862,7 +2907,13 @@
   let h = h0;
   let ini = { tipo: "pasillo", i: 0 };
   const tid0 = (h || "").split("/")[0];
-  if (esRutaEntradaDirecta(h0, location.search) || tiendaOculta(tid0)) {
+  if (window.HM_GIRO && HM_GIRO.tienda) {
+    /* Página de una sola tienda: nunca la puerta ni un atajo #sorteo. */
+    if (esRutaEntradaDirecta(h0, location.search)) limpiarRutaEntradaDirecta();
+    h = "";
+    ini = { tipo: "tienda", t: HM_GIRO.tienda, s: 0 };
+    const w = $("#welcome"); if (w) w.classList.add("gone");
+  } else if (esRutaEntradaDirecta(h0, location.search) || tiendaOculta(tid0)) {
     limpiarRutaEntradaDirecta();
     h = "";
     mostrarPuertaEntrada();
@@ -2880,12 +2931,23 @@
     const h = decodeURIComponent(location.hash.slice(1) || "");
     if (!h) return;
     const tidH = h.split("/")[0];
-    if (esRutaEntradaDirecta(h, location.search) || tiendaOculta(tidH)) {
+    if (window.HM_GIRO && HM_GIRO.tienda) {
+      if (esRutaEntradaDirecta(h, location.search)) {
+        limpiarRutaEntradaDirecta();
+        return;
+      }
+      if (tidH !== HM_GIRO.tienda && PASILLOS.findIndex((p) => p.id === h) >= 0) {
+        try { location.href = HM_GIRO.volver || "index.html"; } catch (err) {}
+        return;
+      }
+    } else if (esRutaEntradaDirecta(h, location.search) || tiendaOculta(tidH)) {
       limpiarRutaEntradaDirecta();
       mostrarPuertaEntrada();
       if (!escena || escena.tipo !== "pasillo" || escena.i !== 0) ir({ tipo: "pasillo", i: 0 }, "fwd");
       return;
     }
+    if (window.HM_GIRO && HM_GIRO.tienda && (esRutaEntradaDirecta(h, location.search) || tiendaOculta(tidH))) return;
+    if (!window.HM_GIRO && (esRutaEntradaDirecta(h, location.search) || tiendaOculta(tidH))) return;
     if (FEST_HASHES[h] && festUiActiva()) { abrirFestInscripcion(); return; }
     const pi = PASILLOS.findIndex((p) => p.id === h);
     if (pi >= 0) { if (escena.tipo !== "pasillo" || escena.i !== pi) ir({ tipo: "pasillo", i: pi }, "fwd"); return; }
